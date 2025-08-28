@@ -1,0 +1,29 @@
+{
+  "name": "Health App Backend",
+  "description": "Backend service for health app with XP leveling system and avatar game",
+  "repository": "https://github.com/yourusername/healthApp",
+  "logo": "https://node-js-sample.herokuapp.com/node.png",
+  "keywords": ["node", "express", "typescript", "health", "fitness", "game"],
+  "env": {
+    "NODE_ENV": {
+      "description": "Environment (development/production)",
+      "value": "production"
+    },
+    "LOG_LEVEL": {
+      "description": "Logging level",
+      "value": "info"
+    }
+  },
+  "formation": {
+    "web": {
+      "quantity": 1,
+      "size": "basic"
+    }
+  },
+  "addons": [],
+  "buildpacks": [
+    {
+      "url": "heroku/nodejs"
+    }
+  ]
+}

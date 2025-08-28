@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health App - Avatar Game</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            overflow: hidden;
+        }
+        
+        #gameContainer {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        #avatarCanvas {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        
+        #statsPanel {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 20px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            min-width: 200px;
+        }
+        
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 8px 0;
+            font-size: 14px;
+        }
+        
+        .stat-label {
+            color: #ccc;
+        }
+        
+        .stat-value {
+            font-weight: bold;
+            color: #4ade80;
+        }
+        
+        #userIdInput {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 15px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+        
+        #userIdInput input {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            padding: 8px 12px;
+            color: white;
+            margin-right: 10px;
+        }
+        
+        #userIdInput button {
+            background: #4ade80;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 16px;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        #userIdInput button:hover {
+            background: #22c55e;
+        }
+        
+        .level-indicator {
+            display: inline-block;
+            background: #f59e0b;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        #hatControls {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 20px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            min-width: 200px;
+        }
+        
+        .hat-btn {
+            background: #8b5cf6;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 16px;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 5px;
+            transition: all 0.3s ease;
+        }
+        
+        .hat-btn:hover {
+            background: #7c3aed;
+            transform: translateY(-2px);
+        }
+        
+        .hat-btn.active {
+            background: #f59e0b;
+        }
+        
+        .xp-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            margin: 5px 0;
+            overflow: hidden;
+        }
+        
+        .xp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4ade80, #22c55e);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <canvas id="avatarCanvas" width="800" height="600"></canvas>
+        
+        <div id="userIdInput">
+            <input type="text" id="userId" placeholder="Enter User ID" value="user123">
+            <button id="loadDataBtn">Load Data</button>
+        </div>
+        
+        <div id="statsPanel">
+            <h3>Avatar Stats</h3>
+            <div class="stat-row">
+                <span class="stat-label">Overall Level:</span>
+                <span class="stat-value" id="overallLevel">-</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">XP Level:</span>
+                <span class="stat-value" id="xpLevel">-</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">Total XP:</span>
+                <span class="stat-value" id="totalXP">-</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">XP to Next:</span>
+                <span class="stat-value" id="xpToNext">-</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">Strength:</span>
+                <span class="stat-value" id="strengthLevel">-</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">Speed:</span>
+                <span class="stat-value" id="speedLevel">-</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">Endurance:</span>
+                <span class="stat-value" id="enduranceLevel">-</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">Total Workouts:</span>
+                <span class="stat-value" id="totalWorkouts">-</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">Last Workout:</span>
+                <span class="stat-value" id="lastWorkout">-</span>
+            </div>
+        </div>
+        
+        <div id="hatControls">
+            <h3>Avatar Customization</h3>
+            <button id="toggleHatBtn" class="hat-btn">🎩 Put on Hat</button>
+            <button id="cycleHatBtn" class="hat-btn">🎨 Change Hat</button>
+        </div>
+    </div>
+
+    <script src="js/game.js?v=2"></script>
+</body>
+</html>
