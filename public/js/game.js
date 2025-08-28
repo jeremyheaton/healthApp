@@ -44,6 +44,14 @@ class AvatarGame {
         const toggleHatBtn = document.getElementById('toggleHatBtn');
         const cycleHatBtn = document.getElementById('cycleHatBtn');
         
+        // Test API button
+        const testApiBtn = document.getElementById('testApiBtn');
+        if (testApiBtn) {
+            testApiBtn.addEventListener('click', () => {
+                this.testApiConnection();
+            });
+        }
+        
         if (toggleHatBtn) {
             toggleHatBtn.addEventListener('click', () => {
                 this.hatEnabled = !this.hatEnabled;
@@ -70,9 +78,13 @@ class AvatarGame {
             console.log('👤 User ID from input:', userId);
             this.userId = userId;
             
-            console.log(`🌐 Fetching stats from: /api/stats/${userId}`);
-            const response = await fetch(`/api/stats/${userId}`);
+            const apiUrl = `/api/stats/${userId}`;
+            console.log(`🌐 Fetching stats from: ${apiUrl}`);
+            console.log(`🌐 Full URL: ${window.location.origin}${apiUrl}`);
+            
+            const response = await fetch(apiUrl);
             console.log('📡 Response status:', response.status);
+            console.log('📡 Response headers:', response.headers);
             
             if (response.ok) {
                 const newStats = await response.json();
@@ -92,7 +104,14 @@ class AvatarGame {
                     this.showLevelUpCelebration();
                 }
             } else {
-                console.log('❌ User not found or no data available');
+                console.log(`❌ API Error: ${response.status} ${response.statusText}`);
+                try {
+                    const errorData = await response.text();
+                    console.log('❌ Error response body:', errorData);
+                } catch (e) {
+                    console.log('❌ Could not read error response body');
+                }
+                
                 this.userStats = null;
                 this.updateStatsDisplay();
                 this.stopAutoRefresh();
@@ -164,6 +183,32 @@ class AvatarGame {
             // Store particles for animation (you can add a particles array to the class)
             if (!this.levelUpParticles) this.levelUpParticles = [];
             this.levelUpParticles.push(particle);
+        }
+    }
+    
+    async testApiConnection() {
+        console.log('🧪 Testing API connection...');
+        
+        try {
+            // Test health endpoint
+            const healthResponse = await fetch('/health');
+            console.log('🏥 Health endpoint:', healthResponse.status, healthResponse.statusText);
+            
+            // Test API endpoint
+            const apiResponse = await fetch('/api/stats/testuser123');
+            console.log('📡 API endpoint:', apiResponse.status, apiResponse.statusText);
+            
+            if (apiResponse.ok) {
+                const data = await apiResponse.json();
+                console.log('✅ API test successful:', data);
+                alert('✅ API connection successful! Check console for details.');
+            } else {
+                console.log('❌ API test failed');
+                alert('❌ API test failed. Check console for details.');
+            }
+        } catch (error) {
+            console.error('❌ API test error:', error);
+            alert('❌ API test error. Check console for details.');
         }
     }
     
